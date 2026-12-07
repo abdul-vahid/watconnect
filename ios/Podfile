@@ -1,5 +1,5 @@
 # Minimum platform version
-platform :ios, '14.0'
+platform :ios, '15.0'
 
 # Disable CocoaPods statistics
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'

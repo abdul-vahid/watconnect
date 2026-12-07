@@ -110,9 +110,9 @@ Future<void> showCallDialog(
                                     ? InkWell(
                                         onTap: () async {
                                           print(
-                                              "call.title::::    ${AppConstants.baseImgUrl}public/${tennetcode}/attachment/${call.title}");
+                                              "call.title::::    ${AppConstants.baseImgUrl}${tennetcode}/${call.title}");
                                           await downloadAndOpenAudio(
-                                              "${AppConstants.baseImgUrl}public/${tennetcode}/attachment/${call.title}");
+                                              "${AppConstants.baseImgUrl}${tennetcode}/${call.title}");
                                           //
                                         },
                                         child: const Icon(Icons.download))

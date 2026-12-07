@@ -148,8 +148,8 @@ class _SfRecentChatScreenState extends State<SfRecentChatScreen> {
                     }),
                     dashBoardController.sfPinnedRecentChatList.isEmpty
                         ? const SizedBox()
-                        : Padding(
-                      padding: const EdgeInsets.symmetric(
+                        : const Padding(
+                      padding: EdgeInsets.symmetric(
                           horizontal: 12.0, vertical: 8),
                       child: Text(
                         "Pinned Leads",

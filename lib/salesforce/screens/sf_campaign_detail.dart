@@ -18,165 +18,170 @@ class SfCampaignDetailScreen extends StatefulWidget {
 class _SfCampaignDetailScreenState extends State<SfCampaignDetailScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10),
-          child: InkWell(
-            onTap: () {
-              SfcampaignController campCtrol =
-                  Provider.of(context, listen: false);
-              campCtrol.getCampMsgHisApiCall();
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const CampaignHistoryList()));
-            },
-            child: Container(
-              height: 50,
-              decoration: BoxDecoration(
-                color: AppColor.navBarIconColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text.rich(
-                      style: TextStyle(fontSize: 18),
-                      TextSpan(
-                        children: [
-                          WidgetSpan(
-                            child: Icon(
-                              FontAwesomeIcons.message,
-                              color: Colors.white,
-                              size: 24,
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Scaffold(
+        
+          bottomNavigationBar: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10),
+            child: InkWell(
+              onTap: () {
+                SfcampaignController campCtrol =
+                    Provider.of(context, listen: false);
+                campCtrol.getCampMsgHisApiCall();
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const CampaignHistoryList()));
+              },
+              child: Container(
+                height: 50,
+                decoration: BoxDecoration(
+                  color: AppColor.navBarIconColor,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text.rich(
+                        style: TextStyle(fontSize: 18),
+                        TextSpan(
+                          children: [
+                            WidgetSpan(
+                              child: Icon(
+                                FontAwesomeIcons.message,
+                                color: Colors.white,
+                                size: 24,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                              text: '  Message History',
-                              style: TextStyle(color: Colors.white)),
-                        ],
+                            TextSpan(
+                                text: '  Message History',
+                                style: TextStyle(color: Colors.white)),
+                          ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 17,
-                      color: Colors.white,
-                    ),
-                  ],
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 17,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        appBar: AppBar(
-          iconTheme:
-              const IconThemeData(color: Color.fromARGB(255, 255, 255, 255)),
-          centerTitle: true,
-          elevation: 2,
-          backgroundColor: AppColor.navBarIconColor,
-          title: const Text(
-            "Campaign Details",
-            style: TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
-          ),
-        ),
-        body: Container(
-          color: Colors.white38,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Consumer<SfcampaignController>(
-                  builder: (context, campController, child) {
-                var selectedCampData = campController.selectedCampaign;
-                return Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        spreadRadius: 2,
-                        blurRadius: 7,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 15),
-
-                      buildRow("Campaign Name",
-                          value: selectedCampData?.name ?? ""),
-
-                      buildRow("Campaign Status",
-                          value: selectedCampData?.status ?? ""),
-
-                      // _buildRow(
-                      //   "Campaign Type",
-                      // ),
-
-                      buildRow("Template Name",
-                          value: selectedCampData?.templateName ?? ""),
-
-                      buildRow("Business Number",
-                          value: selectedCampData?.bussinessNumber ?? ""),
-
-                      buildRow(
-                        "Time",
-                        value:
-                            "${campDate(selectedCampData?.startDateTime ?? "")}",
-                      ),
-
-                      buildRow(
-                        "Sent",
-                        value: selectedCampData?.sent ?? "",
-                      ),
-
-                      buildRow(
-                        "Delivered",
-                        value: selectedCampData?.delivered ?? "",
-                      ),
-
-                      buildRow(
-                        "Read",
-                        value: selectedCampData?.read ?? "-",
-                      ),
-
-                      buildRow(
-                        "Total Failed",
-                        value: selectedCampData?.totalFail ?? "-",
-                      ),
-
-                      buildRow(
-                        "Total Delivered",
-                        value: selectedCampData?.totalDelivered ?? "",
-                      ),
-
-                      buildRow(
-                        "Total Read",
-                        value: selectedCampData?.totalRead ?? "-",
-                      ),
-                      buildRow(
-                        "Total Response",
-                        value: selectedCampData?.totalResponse ?? "-",
-                      ),
-
-                      buildRow(
-                        "Response Rate",
-                        value: selectedCampData?.responseRate ?? "-",
-                      ),
-
-                      // const Divider(),
-                      const SizedBox(height: 15),
-                      // _messageHistoryRow(),
-                    ],
-                  ),
-                );
-              }),
+          appBar: AppBar(
+            iconTheme:
+                const IconThemeData(color: Color.fromARGB(255, 255, 255, 255)),
+            centerTitle: true,
+            elevation: 2,
+            backgroundColor: AppColor.navBarIconColor,
+            title: const Text(
+              "Campaign Details",
+              style: TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
             ),
           ),
-        ));
+          body: Container(
+            color: Colors.white38,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Consumer<SfcampaignController>(
+                    builder: (context, campController, child) {
+                  var selectedCampData = campController.selectedCampaign;
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          spreadRadius: 2,
+                          blurRadius: 7,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 15),
+      
+                        buildRow("Campaign Name",
+                            value: selectedCampData?.name ?? ""),
+      
+                        buildRow("Campaign Status",
+                            value: selectedCampData?.status ?? ""),
+      
+                        // _buildRow(
+                        //   "Campaign Type",
+                        // ),
+      
+                        buildRow("Template Name",
+                            value: selectedCampData?.templateName ?? ""),
+      
+                        buildRow("Business Number",
+                            value: selectedCampData?.bussinessNumber ?? ""),
+      
+                        buildRow(
+                          "Time",
+                          value:
+                              "${campDate(selectedCampData?.startDateTime ?? "")}",
+                        ),
+      
+                        buildRow(
+                          "Sent",
+                          value: selectedCampData?.sent ?? "",
+                        ),
+      
+                        buildRow(
+                          "Delivered",
+                          value: selectedCampData?.delivered ?? "",
+                        ),
+      
+                        buildRow(
+                          "Read",
+                          value: selectedCampData?.read ?? "-",
+                        ),
+      
+                        buildRow(
+                          "Total Failed",
+                          value: selectedCampData?.totalFail ?? "-",
+                        ),
+      
+                        buildRow(
+                          "Total Delivered",
+                          value: selectedCampData?.totalDelivered ?? "",
+                        ),
+      
+                        buildRow(
+                          "Total Read",
+                          value: selectedCampData?.totalRead ?? "-",
+                        ),
+                        buildRow(
+                          "Total Response",
+                          value: selectedCampData?.totalResponse ?? "-",
+                        ),
+      
+                        buildRow(
+                          "Response Rate",
+                          value: selectedCampData?.responseRate ?? "-",
+                        ),
+      
+                        // const Divider(),
+                        const SizedBox(height: 15),
+                        // _messageHistoryRow(),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ),
+          )),
+    );
   }
 }
 

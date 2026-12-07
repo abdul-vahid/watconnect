@@ -98,8 +98,9 @@ class _ProfileViewState extends State<ProfileView> {
       final prefs = await SharedPreferences.getInstance();
       String tenatCode =
           prefs.getString(SharedPrefsConstants.usertenantcodeKey) ?? "";
-      msgController.setUsrProfile(
-          "${AppConstants.baseImgUrl}public/$tenatCode/users/${tempModel.id}");
+      msgController.setUsrProfile("https://admin.watconnect.com/fav.png"
+          // "${AppConstants.baseImgUrl}public/$tenatCode/users/${tempModel.id}"
+          );
       print("logourl::: ${tempModel.logourl ?? ""}");
     } else {
       debugPrint("No user session found in getProfileData.");
@@ -285,7 +286,7 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                         child: InkWell(
                           onTap: () {
-                            uploadImage();
+                            // uploadImage();
                           },
                           child: const Icon(
                             Icons.camera_alt_outlined,

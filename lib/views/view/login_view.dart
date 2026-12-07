@@ -110,7 +110,7 @@ class _LoginViewState extends State<LoginView> {
                                   decoration: InputDecoration(
                                     hintText: "Enter Company Code",
                                     prefixIcon: const Icon(Icons.code,
-                                        color: Color(0xFF233A73)),
+                                        color: AppColor.navBarIconColor,),
                                     filled: true,
                                     fillColor: Colors.white,
                                     border: OutlineInputBorder(
@@ -135,7 +135,7 @@ class _LoginViewState extends State<LoginView> {
                                       decoration: InputDecoration(
                                         hintText: "Enter your email",
                                         prefixIcon: const Icon(Icons.email,
-                                            color: Color(0xFF233A73)),
+                                            color: AppColor.navBarIconColor,),
                                         filled: true,
                                         fillColor: Colors.white,
                                         border: OutlineInputBorder(
@@ -155,13 +155,13 @@ class _LoginViewState extends State<LoginView> {
                                       decoration: InputDecoration(
                                         hintText: "Enter your password",
                                         prefixIcon: const Icon(Icons.lock,
-                                            color: Color(0xFF233A73)),
+                                            color: AppColor.navBarIconColor,),
                                         suffixIcon: IconButton(
                                           icon: Icon(
                                             _obscurePassword
                                                 ? Icons.visibility
                                                 : Icons.visibility_off,
-                                            color: const Color(0xFF233A73),
+                                            color: AppColor.navBarIconColor,
                                           ),
                                           onPressed: () {
                                             setState(() {
@@ -187,7 +187,7 @@ class _LoginViewState extends State<LoginView> {
                                       onPressed: onButtonPressed,
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
-                                            const Color(0xFF233A73),
+                                            AppColor.navBarIconColor,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(30),
@@ -217,7 +217,7 @@ class _LoginViewState extends State<LoginView> {
                                       ),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
-                                            const Color(0xFF233A73),
+                                            AppColor.navBarIconColor,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(30),

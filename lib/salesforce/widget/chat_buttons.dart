@@ -17,14 +17,15 @@ class ChatButtons extends StatelessWidget {
           padding: const EdgeInsets.only(top: 5.0),
           child: ElevatedButton(
             onPressed: () async {
-              if (button.action == "phone") {
-                final Uri phoneUri = Uri.parse("tel:${button.value}");
+              if (button.textInput == "phone") {
+                final Uri phoneUri = Uri.parse("tel:${button.phone}");
+               
                 if (await canLaunchUrl(phoneUri)) {
                   await launchUrl(phoneUri);
                 }
-              } else if (button.action == "website") {
-                final fixedUrl = button.value!.startsWith('http')
-                    ? button.value!
+              } else if (button.textInput == "website") {
+                final fixedUrl = button.url!.startsWith('http')
+                    ? button.url!
                     : 'https://${button.value}';
                 final Uri url = Uri.parse(fixedUrl);
                 if (!await launchUrl(url,
@@ -42,7 +43,7 @@ class ChatButtons extends StatelessWidget {
               ),
             ),
             child: Text(
-              button.label ?? "Button",
+              button.textInput ?? "Button",
               style: const TextStyle(
                 color: AppColor.navBarIconColor,
                 fontWeight: FontWeight.w700,

@@ -76,8 +76,10 @@ class SfFileUploadController extends ChangeNotifier {
         ? "https://sandbox.watconnect.com/"
         : "https://admin.watconnect.com/";
 
-    filePubUrl = "${baseImgUrl}public/$token/attachment/$encodedTitle";
+    filePubUrl = "${baseImgUrl}ibs/api/whatsapp/files/preview/$token/$encodedTitle";
+//https://admin.watconnect.com/public
 
+////https://admin.watconnect.com/ibs/api/whatsapp/files/preview/demo/6.pn
     log("file upload public url:::::: $filePubUrl");
 
     notify();

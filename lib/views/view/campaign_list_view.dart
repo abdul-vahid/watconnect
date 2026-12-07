@@ -246,9 +246,9 @@ class _CampaignListView extends State<CampaignListView> {
                                       selectCampList.remove(selectedItem);
                                     });
                                   },
-                                  backgroundColor: Colors.blue.withOpacity(0.2),
+                                  backgroundColor: Colors.green.withOpacity(0.2),
                                   labelStyle:
-                                      const TextStyle(color: Colors.blue),
+                                      const TextStyle(color: Colors.green),
                                 );
                               }).toList(),
                             ),
@@ -283,7 +283,7 @@ class _CampaignListView extends State<CampaignListView> {
                             _filterLeads(selectCampList);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.cardsColor,
+                            backgroundColor: AppColor.navBarIconColor,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 8, horizontal: 12),
                             shape: RoundedRectangleBorder(
@@ -310,7 +310,7 @@ class _CampaignListView extends State<CampaignListView> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: selectCampList.isEmpty
                                 ? Colors.grey
-                                : AppColor.cardsColor,
+                                : AppColor.navBarIconColor,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 8, horizontal: 12),
                             shape: RoundedRectangleBorder(
@@ -635,11 +635,11 @@ class _CampaignListView extends State<CampaignListView> {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.bold,
-                                                    color: Colors.lightBlue
-                                                        .withOpacity(0.7),
+                                                    color: AppColor.navBarIconColor,
+                                                       
                                                   ),
                                                 ),
                                                 const SizedBox(height: 4),

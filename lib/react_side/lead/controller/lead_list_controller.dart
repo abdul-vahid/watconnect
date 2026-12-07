@@ -88,9 +88,10 @@ class LeadListController extends ChangeNotifier {
       }
 
       notify();
-
+  final prefs = await SharedPreferences.getInstance();
+      final phoneNumber = prefs.getString('phoneNumber') ?? "";
       var url = AppUtils.getUrl(AppConstants.pinnedLeads);
-      var apiUrl = "$url?page=$pageNo&pageSize=25";
+      var apiUrl = "$url?page=$pageNo&pageSize=25&business_number=$phoneNumber";
 
       final response = await ApiHelper.get(url: apiUrl);
 

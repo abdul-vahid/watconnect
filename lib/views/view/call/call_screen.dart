@@ -336,7 +336,7 @@ class _CallScreenState extends State<CallScreen> {
           final tentCode =
               prefs.getString(SharedPrefsConstants.sfNodeTennatCode) ?? "";
           var filePubUrl =
-              "${AppConstants.baseImgUrl}public/$tentCode/attachment/$recFileId";
+              "${AppConstants.baseImgUrl}$tentCode/$recFileId";
 
           print("dbResponse::::filePubUrl   $filePubUrl");
           String busNum =
@@ -867,26 +867,37 @@ class _CallScreenState extends State<CallScreen> {
           "body": {"text": _permissionController.text.trim()}
         }
       };
+final response = drProvider.fromSalesForce
+    ? await drProvider.sendMessage(body)
+    : await messageViewModel.sendMessage(
+        addmsModel: body,
+      );
 
-      final response = await messageViewModel.sendMessage(
-           addmsModel: body);
+if (widget.parentId != null) {
+  final msgId = response['messages']?[0]?['id'] ?? "";
 
-      if (widget.parentId != null) {
-        String msgId = response['messages'][0]['id'];
+  Map<String, dynamic> historyMap = {
+    "parent_id": widget.parentId,
+    "name": widget.leadName,
+    "message": _permissionController.text.trim(),
+    "whatsapp_number": widget.wpNumber,
+    "status": "Outgoing",
+    "recordtypename": "lead",
+    "is_read": true,
+    "message_id": msgId,
+    "business_number": businessNumber,
+  };
 
-        Map<String, dynamic> historyMap = {
-          "parent_id": widget.parentId,
-          "name": widget.leadName,
-          "message": _permissionController.text.trim(),
-          "whatsapp_number": widget.wpNumber,
-          "status": "Outgoing",
-          "recordtypename": "lead",
-          "is_read": true,
-          "message_id": msgId,
-          "business_number": businessNumber
-        };
+  // save history api call
 
-        await messageViewModel.sendmsgmobile(msgmobilbody: historyMap);
+
+        if(drProvider.fromSalesForce){
+          drProvider.requestCallPermission(historyMap);
+        }else{
+ await messageViewModel.sendmsgmobile(msgmobilbody: historyMap);
+        }
+
+       
       }
 
       setState(() => _showPermissionBox = false);

@@ -152,7 +152,7 @@ class _DashBoardState extends State<DashBoard> with TickerProviderStateMixin {
             },
             type: BottomNavigationBarType.fixed,
             selectedItemColor: Colors.white,
-            unselectedItemColor: Colors.white38,
+            unselectedItemColor: Colors.white60,
             items: _navItems(),
           ),
         ),

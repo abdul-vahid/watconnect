@@ -208,12 +208,12 @@ class ChatBubble extends StatelessWidget {
                             ),
 
                             // Error Message BELOW the Row
-                            if (item.Error_Msg != null)
+                            if (item.errorMsg != null)
                               ConstrainedBox(
                                 constraints: const BoxConstraints(
                                     maxWidth: 200),
                                 child: Text(
-                                  _safeText(item.Error_Msg),
+                                  _safeText(item.errorMsg),
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: Colors.red,
@@ -237,7 +237,7 @@ class ChatBubble extends StatelessWidget {
 
   Widget _buildDeliveryStatusWithTime(
       SfChatHistoryModel item, DateTime currentTime) {
-    final deliveryStatus = item.Delivery_Status?.toLowerCase();
+    final deliveryStatus = item.deliveryStatus?.toLowerCase();
 
     Widget statusWidget = const Icon(
       Icons.check,
@@ -248,18 +248,18 @@ class ChatBubble extends StatelessWidget {
     if (deliveryStatus != null && deliveryStatus.isNotEmpty) {
       switch (deliveryStatus) {
         case 'read':
-          statusWidget = SizedBox(
+          statusWidget = const SizedBox(
             width: 20,
             child: Stack(
               children: [
-                const Icon(
+                Icon(
                   Icons.check,
                   size: 14,
                   color: Colors.blue,
                 ),
                 Positioned(
                   left: 8,
-                  child: const Icon(
+                  child: Icon(
                     Icons.check,
                     size: 14,
                     color: Colors.blue,
@@ -271,18 +271,18 @@ class ChatBubble extends StatelessWidget {
           break;
 
         case 'delivered':
-          statusWidget = SizedBox(
+          statusWidget = const SizedBox(
             width: 20,
             child: Stack(
               children: [
-                const Icon(
+                Icon(
                   Icons.check,
                   size: 14,
                   color: Colors.grey,
                 ),
                 Positioned(
                   left: 8,
-                  child: const Icon(
+                  child: Icon(
                     Icons.check,
                     size: 14,
                     color: Colors.grey,

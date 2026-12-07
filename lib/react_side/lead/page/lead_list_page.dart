@@ -451,7 +451,7 @@ class _LeadListPageState extends State<LeadListPage>
                       Tab(text: "Archived"),
                     ],
                     unselectedLabelStyle:
-                        const TextStyle(color: Colors.white30),
+                        const TextStyle(color: Colors.white60),
                     labelStyle: const TextStyle(color: Colors.white),
                     indicatorColor: Colors.white,
                   ),

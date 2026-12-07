@@ -6,6 +6,7 @@ import 'dart:developer';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whatsapp/salesforce/controller/network_Services.dart';
 import 'package:whatsapp/salesforce/model/config_unread_count_model.dart';
@@ -512,4 +513,91 @@ class DashBoardController extends ChangeNotifier {
     }
     notify();
   }
+
+
+
+
+
+
+
+
+Future<dynamic> sendMessage(Map<String, dynamic> body) async {
+  try {
+   
+
+     final prefs = await SharedPreferences.getInstance();
+    final phoneNumber = prefs.getString('sfBusinessNumber')??"";
+    String url = AppUtils.getUrl('${AppConstants.Messagesendmeta}=$phoneNumber');
+
+
+    final token = prefs.getString(SharedPrefsConstants.sfNodeToken) ?? "";
+
+    final response = await http.post(
+      Uri.parse(url),
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+        print("API Success: $data");
+       return data;
+    
+
+    } else {
+      print("API Failed: ${response.statusCode}");
+      print("Response: ${response.body}");
+
+      // handle error
+    }
+
+    notify();
+  } catch (e) {
+    print("API Exception: $e");
+    notify();
+  }
+}
+
+
+Future<void> requestCallPermission(Map<String, dynamic> body) async {
+  try {
+    String url = await AppUtils.getSFUrl(
+      "${AppConstants.Messagesendmobile}",
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(SharedPrefsConstants.sfNodeToken) ?? "";
+
+    final response = await http.post(
+      Uri.parse(url),
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      print("API Success: $data");
+
+    } else {
+      print("API Failed: ${response.statusCode}");
+      print("Response: ${response.body}");
+
+      // handle error
+    }
+
+    notify();
+  } catch (e) {
+    print("API Exception: $e");
+    notify();
+  }
+}
+
+
 }

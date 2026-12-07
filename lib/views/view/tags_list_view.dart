@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
@@ -20,13 +19,18 @@ class TagsListView extends StatefulWidget {
 }
 
 class _TagsListViewState extends State<TagsListView> {
-  TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
+  String _searchQuery = '';
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
-    getTagsList();
-
     super.initState();
+    getTagsList();
   }
 
   @override
@@ -100,6 +104,7 @@ class _TagsListViewState extends State<TagsListView> {
                       height: 40,
                       child: Stack(
                         clipBehavior: Clip.none, // ✅ Important: Allow overflow
+
                         children: [
                           const Positioned(
                             left: 10,
@@ -148,150 +153,124 @@ class _TagsListViewState extends State<TagsListView> {
   }
 
   List<TagRecord> allTagsList = [];
-  List<TagRecord> tempTagsList = [];
-  bool updateLoader = false;
-  Future<void> getTagsList() async {
-    setState(() {
-      updateLoader = true;
-    });
-    await Provider.of<TagsListViewModel>(context, listen: false)
-        .fetchAllTags()
-        .then((onValue) {
-      allTagsList = [];
-      var taglistvm = Provider.of<TagsListViewModel>(context, listen: false);
 
-      for (var viewModel in taglistvm.viewModels) {
-        var tagmodel = viewModel.model;
-        if (tagmodel?.records != null) {
-          for (var record in tagmodel!.records!) {
-            allTagsList.add(record);
-            tempTagsList.add(record);
-            // allLeads.add(record);
-          }
-        }
+  List<TagRecord> tempTagsList = [];
+
+  bool updateLoader = false;
+
+  Future<void> getTagsList() async {
+    if (!mounted) return;
+    setState(() => updateLoader = true);
+
+    try {
+      await Provider.of<TagsListViewModel>(context, listen: false)
+          .fetchAllTags();
+
+      final taglistvm = Provider.of<TagsListViewModel>(context, listen: false);
+      final fetchedTags = <TagRecord>[];
+
+      for (final viewModel in taglistvm.viewModels) {
+        final records = viewModel.model?.records;
+        if (records != null) fetchedTags.addAll(records);
       }
+
+      if (!mounted) return;
       setState(() {
+        // Master list: never apply search/filter changes to this list.
+        tempTagsList = fetchedTags;
+        _refreshTagsList(notify: false);
         updateLoader = false;
       });
-    });
-    setState(() {
-      updateLoader = false;
-    });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => updateLoader = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to load tags. Please try again.'),
+        ),
+      );
+    }
   }
 
   void _searchTags(String filter) {
-    print("filyerL:::: $filter");
-    var searchTag = filter.trim().toLowerCase();
-    if (searchTag.isEmpty) {
-      setState(() {
-        allTagsList = tempTagsList;
-      });
+    _searchQuery = filter.trim().toLowerCase();
+    _refreshTagsList();
+  }
+
+  void _refreshTagsList({bool notify = true}) {
+    final filteredTags = tempTagsList.where((tag) {
+      final matchesStatus = selectTagList.isEmpty ||
+          (selectTagList.contains('Active') && tag.status == true) ||
+          (selectTagList.contains('Blocked') && tag.status == false);
+      final matchesSearch =
+          (tag.name ?? '').toLowerCase().contains(_searchQuery);
+      return matchesStatus && matchesSearch;
+    }).toList();
+
+    if (notify && mounted) {
+      setState(() => allTagsList = filteredTags);
     } else {
-      List matched = [];
-      List others = [];
-
-      for (var tag in allTagsList) {
-        var firstName = tag.name?.toLowerCase();
-
-        if (firstName!.contains(searchTag)) {
-          matched.add(tag);
-        } else {
-          // others.add(lead);
-        }
-      }
-
-      setState(() {
-        allTagsList = [...matched, ...others];
-        // noMatchedLeads = matched.isEmpty;
-      });
+      allTagsList = filteredTags;
     }
+  }
+
+  void _applyFilter(List<String> selectedStatuses) {
+    selectTagList = List<String>.from(selectedStatuses);
+    _refreshTagsList();
   }
 
   Widget _pageBody() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        allTagsList.isEmpty
-            ? const SizedBox()
-            : Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  "${allTagsList.length} Records Found",
-                  textAlign: TextAlign.left,
-                ),
-              ),
+        // if (!updateLoader)
+        // Padding(
+        //   padding: const EdgeInsets.all(8.0),
+        //   child: Text('${allTagsList.length} Records Found'),
+        // ),
         Expanded(
           child: updateLoader
-              ? const Center(
-                  child: SizedBox(
-                      height: 50,
-                      width: 50,
-                      child: CircularProgressIndicator()))
-              // : noMatchedLeads || noRecordFound
-              //     ? const Center(
-              //         child: Text(
-              //           "No Record Found",
-              //           style: TextStyle(fontSize: 20),
-              //         ),
-              //       )
+              ? const Center(child: CircularProgressIndicator())
               : allTagsList.isEmpty
                   ? const Center(
                       child: Text(
-                        "No Leads Available..",
+                        'No Tags Available',
                         style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     )
-                  : Expanded(
-                      child: ListView.builder(
-                        itemCount: allTagsList.length,
-                        itemBuilder: (context, index) {
-                          print(
-                              "index:::::::::::::::::::::::::::::::::::::::::::: $index");
-
-                          if (index >= allTagsList.length) {
-                            return const SizedBox(); // or just return nothing
-                          }
-                          var tag = allTagsList[index];
-
-                          return InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) => TagAddUpdateView(
-                                              tagData: tag,
-                                            )));
-                              },
-                              child: tagRecordList(tag));
-                        },
-                      ),
+                  : ListView.builder(
+                      itemCount: allTagsList.length,
+                      itemBuilder: (context, index) {
+                        final tag = allTagsList[index];
+                        return InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TagAddUpdateView(
+                                  tagData: tag,
+                                ),
+                              ),
+                            ).then((_) {
+                              // Refresh the list when returning from add/update.
+                              if (mounted) getTagsList();
+                            });
+                          },
+                          child: tagRecordList(tag),
+                        );
+                      },
                     ),
         ),
       ],
     );
   }
 
-  void _applyFilter(List<String> selectedStatuses) {
-    List<TagRecord> filtered = [];
-
-    if (selectedStatuses.contains("Blocked") &&
-        selectedStatuses.contains("Active")) {
-      filtered = tempTagsList;
-    } else if (selectedStatuses.contains("Blocked")) {
-      filtered = tempTagsList.where((tag) => tag.status == false).toList();
-    } else if (selectedStatuses.contains("Active")) {
-      filtered = tempTagsList.where((tag) => tag.status == true).toList();
-    }
-
-    setState(() {
-      selectTagList = selectedStatuses;
-      allTagsList = filtered;
-    });
-  }
-
   Widget tagRecordList(TagRecord tag) {
     Color statusColor;
+
     if (tag.status == true) {
       statusColor = Colors.lightBlue.withOpacity(0.7);
     } else {
@@ -330,6 +309,7 @@ class _TagsListViewState extends State<TagsListView> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+
             // tag.autoTagRules!.isEmpty ? Text("Rule : ") :
 
             tag.autoTagRules!.isEmpty
@@ -344,6 +324,7 @@ class _TagsListViewState extends State<TagsListView> {
                       ),
                     ),
                   ),
+
             Wrap(
               spacing: 10,
               children: tag.autoTagRules!.map((tag) {
@@ -351,11 +332,17 @@ class _TagsListViewState extends State<TagsListView> {
                   padding: const EdgeInsets.only(top: 1.0),
                   child: Container(
                     decoration: const BoxDecoration(
+
                         // border: Border.all(
+
                         //   color: AppColor.navBarIconColor,
+
                         // ),
+
                         // color: Colors.blue.withOpacity(0.2),
+
                         // borderRadius: BorderRadius.circular(4)
+
                         ),
                     child: Padding(
                       padding: const EdgeInsets.all(2.0),
@@ -363,22 +350,30 @@ class _TagsListViewState extends State<TagsListView> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           // Icon(
+
                           //   FontAwesomeIcons.tags,
+
                           //   size: 12,
+
                           //   color: AppColor.navBarIconColor,
+
                           // ),
+
                           const CircleAvatar(
                             backgroundColor: AppColor.navBarIconColor,
                             radius: 4,
                           ),
+
                           const SizedBox(
                             width: 5,
                           ),
+
                           Expanded(
                               child: RichText(
                             text: TextSpan(
                               style:
                                   const TextStyle(fontSize: 12), // base style
+
                               children: [
                                 const TextSpan(
                                   text: 'Keyword: ',
@@ -418,23 +413,41 @@ class _TagsListViewState extends State<TagsListView> {
                 );
               }).toList(),
             ),
+
             // Container(
+
             //   decoration: BoxDecoration(
+
             //     borderRadius: BorderRadius.circular(100),
+
             //     color: Colors.lightBlue.withOpacity(0.7),
+
             //   ),
+
             //   child: Padding(
+
             //     padding:
+
             //         const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8),
+
             //     child: Text(
+
             //       "${model.leadstatus?.isNotEmpty == true ? model.leadstatus : ''}",
+
             //       style: const TextStyle(
+
             //         fontSize: 10,
+
             //         color: Colors.white,
+
             //       ),
+
             //     ),
+
             //   ),
+
             // ),
+
             const SizedBox(height: 4),
           ],
         ),
@@ -445,164 +458,106 @@ class _TagsListViewState extends State<TagsListView> {
   List<String> selectTagList = [];
 
   void _showFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    // Selection stays temporary until Apply is pressed.
+    List<String> selectedStatuses = List<String>.from(selectTagList);
+
+    showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
       enableDrag: false,
-      builder: (BuildContext context) {
+      builder: (BuildContext sheetContext) {
         return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) {
+          builder: (BuildContext context, StateSetter setSheetState) {
             return Container(
-              // height: 220,
               width: double.infinity,
+              padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                                color: AppColor.navBarIconColor,
-                                borderRadius: BorderRadius.circular(8)),
-                            height: 40,
-                            width: 350,
-                            child: const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Center(
-                                child: Text(
-                                  'Tags Status Filter',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color:
-                                          Color.fromARGB(255, 255, 255, 255)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColor.navBarIconColor,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(height: 16),
-
-                    // Payment Term Dropdown
-                    Container(
-                        decoration: BoxDecoration(
-                          // border: Border.all(
-                          //   color: Colors.black,
-                          //   width: 0.2,
-                          // ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MultiSelectDialogField<String>(
-                              items: ['Active', 'Blocked']
-                                  .map((e) => MultiSelectItem<String>(e, e))
-                                  .toList(),
-                              title: const Text(
-                                "Select Tag Status",
-                                style: TextStyle(fontSize: 15),
-                              ),
-                              buttonText: const Text("Select Tag Status"),
-                              searchable: true,
-                              dialogWidth: 300,
-                              dialogHeight: 250,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              chipDisplay: MultiSelectChipDisplay.none(),
-                              onConfirm: (List<String> selected) {
-                                setState(() {
-                                  // Update selectleadList with the confirmed selections
-                                  selectTagList = selected;
-                                });
-                              },
-                              initialValue: selectTagList,
-                            ),
-                            const SizedBox(height: 16),
-                            Wrap(
-                              spacing: 8.0,
-                              children: selectTagList.map((selectedItem) {
-                                return Chip(
-                                  label: Text(selectedItem),
-                                  deleteIcon: const Icon(Icons.close),
-                                  onDeleted: () {
-                                    setState(() {
-                                      selectTagList.remove(selectedItem);
-                                    });
-                                  },
-                                  backgroundColor: Colors.blue.withOpacity(0.2),
-                                  labelStyle:
-                                      const TextStyle(color: Colors.blue),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        )
-
-                        //  DropdownButtonFormField<String>(
-                        //   hint: const Text('Select Status'),
-                        //   items: uniquePaymentTerms.map((String value) {
-                        //     return DropdownMenuItem<String>(
-                        //       value: value,
-                        //       child: Text(value),
-                        //     );
-                        //   }).toList(),
-                        //   onChanged: (String? newValue) {
-                        //     setState(() {
-                        //       selectedcampaign = newValue;
-                        //     });
-                        //   },
-                        //   value: selectedcampaign,
-                        // ),
-                        ),
-                    const SizedBox(height: 24),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        ElevatedButton(
+                    child: const Text(
+                      'Tags Status Filter',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  MultiSelectDialogField<String>(
+                    items: [
+                      MultiSelectItem<String>('Active', 'Active'),
+                      MultiSelectItem<String>('Blocked', 'Blocked'),
+                    ],
+                    title: const Text(
+                      'Select Tag Status',
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    buttonText: const Text('Select Tag Status'),
+                    searchable: true,
+                    dialogWidth: 300,
+                    dialogHeight: 250,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey),
+                    ),
+                    chipDisplay: MultiSelectChipDisplay.none(),
+                    initialValue: selectedStatuses,
+                    onConfirm: (selected) {
+                      setSheetState(() {
+                        selectedStatuses = List<String>.from(selected);
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    children: selectedStatuses.map((status) {
+                      return Chip(
+                        label: Text(status),
+                        deleteIcon: const Icon(Icons.close),
+                        onDeleted: () {
+                          setSheetState(() => selectedStatuses.remove(status));
+                        },
+                        backgroundColor: Colors.green.withOpacity(0.2),
+                        labelStyle: const TextStyle(color: Colors.green),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
                           onPressed: () {
-                            setState(
-                              () {
-                                selectTagList = [];
-                                allTagsList = tempTagsList;
-                              },
-                            );
-                            Navigator.pop(context);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              setState(() {
-                                selectTagList = [];
-                                allTagsList = tempTagsList;
-                              });
-                            });
-
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            _applyFilter([]);
+                            setSheetState(() => selectedStatuses.clear());
+                            Navigator.pop(sheetContext);
+                            ScaffoldMessenger.of(this.context).showSnackBar(
                               const SnackBar(
                                 content: Text('Filters cleared'),
-                                backgroundColor: Colors.grey,
                                 duration: Duration(seconds: 1),
                               ),
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.cardsColor,
+                            backgroundColor: AppColor.navBarIconColor,
                             padding: const EdgeInsets.symmetric(
                               vertical: 10,
-                              horizontal: 20,
+                              horizontal: 12,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -610,86 +565,51 @@ class _TagsListViewState extends State<TagsListView> {
                           ),
                           child: const Text(
                             'Clear Filters',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
+                            style: TextStyle(color: Colors.white),
                           ),
                         ),
-                        const SizedBox(
-                          width: 8,
-                        ),
-                        ElevatedButton(
-                          onPressed: selectTagList.isEmpty
-                              ? null // ✅ Disabled when no filter selected
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: selectedStatuses.isEmpty
+                              ? null
                               : () {
-                                  print(
-                                      "selectTagList:::  ::   $selectTagList");
-                                  allTagsList = [];
-                                  _applyFilter(selectTagList);
-
-                                  // Close keyboard if open
-                                  FocusScope.of(context).unfocus();
-
-                                  // Show success message
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  _applyFilter(selectedStatuses);
+                                  Navigator.pop(sheetContext);
+                                  ScaffoldMessenger.of(this.context)
+                                      .showSnackBar(
                                     SnackBar(
                                       content: Text(
                                         'Applied ${selectTagList.length} filter(s)',
-                                        style: const TextStyle(
-                                            color: Colors.white),
                                       ),
                                       backgroundColor: AppColor.navBarIconColor,
                                       duration: const Duration(seconds: 1),
                                     ),
                                   );
-
-                                  setState(() {});
-                                  Navigator.pop(context);
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: selectTagList.isEmpty
-                                ? Colors.grey.shade400 // ✅ Gray when disabled
-                                : AppColor.cardsColor,
-                            foregroundColor: selectTagList.isEmpty
-                                ? Colors.white.withOpacity(0.7)
-                                : Colors.white,
+                            backgroundColor: selectedStatuses.isEmpty
+                                ? Colors.grey.shade400
+                                : AppColor.navBarIconColor,
+                            foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
-                              vertical: 10, // ✅ Increase padding slightly
-                              horizontal: 20,
+                              vertical: 10,
+                              horizontal: 12,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (selectTagList.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 6.0),
-                                  child: Text(
-                                    '(${selectTagList.length})',
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              const Text(
-                                'Apply Filters',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                          child: const Text(
+                            'Apply Filters',
+                            style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             );
           },

@@ -53,7 +53,7 @@ class NetworkService {
         default:
           throw Exception('Unsupported HTTP method: $method');
       }
-      print("response>>>>>>> >>>>>> >>>>>>> >>>>> ${response.body} ${response.statusCode}");
+      print("response>>>>>>> >>>>>> >>>>>>> >>>>>.$uri  ${response.body} ${response.statusCode}");
 
       // Handle responsesz
       switch (response.statusCode) {

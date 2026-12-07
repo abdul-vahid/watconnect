@@ -277,7 +277,7 @@ class CallSocketService {
       final tentCode =
           prefs.getString(SharedPrefsConstants.sfNodeTennatCode) ?? "";
       final filePubUrl =
-          "${AppConstants.baseImgUrl}public/$tentCode/attachment/$recFileId";
+          "${AppConstants.baseImgUrl}$tentCode/$recFileId";
 
       final busNum =
           prefs.getString(SharedPrefsConstants.sfBusinessNumber) ?? "";

@@ -126,7 +126,7 @@ class _ChatMessageTileState extends State<ChatMessageTile> {
                 (widget.message.bodyTextParams['file_title']?.isNotEmpty ??
                     false)) ||
             widget.message.filetype != null)
-        ? "${AppConstants.baseImgUrl}public/${widget.tenetCode}/attachment/"
+        ? "${AppConstants.baseImgUrl}${widget.tenetCode}/"
             "${widget.message.filetype != null ? widget.message.title : widget.message.bodyTextParams['file_title']}"
         : "";
 
@@ -498,7 +498,7 @@ class _ChatMessageTileState extends State<ChatMessageTile> {
                                     .toString()
                                     .isNotEmpty) {
                               carImageUrl =
-                                  "${AppConstants.baseImgUrl}public/${widget.tenetCode}/attachment/${bodyParams['file_title']}";
+                                  "${AppConstants.baseImgUrl}${widget.tenetCode}/${bodyParams['file_title']}";
                             }
 
                             return Padding(

@@ -1,10 +1,14 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class ChatDateLabel extends StatelessWidget {
   final DateTime date;
 
-  const ChatDateLabel({super.key, required this.date});
+  const ChatDateLabel({
+    super.key,
+    required this.date,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,20 +34,27 @@ class ChatDateLabel extends StatelessWidget {
     );
   }
 
-  String formatChatDate(DateTime dt) {
-    final now =
-        DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
+  String formatChatDate(DateTime date) {
+    final dt = date.toLocal();
+    final now = DateTime.now();
 
     if (isSameDay(dt, now)) {
-      return "Today";
-    } else if (isSameDay(dt, now.subtract(const Duration(days: 1)))) {
-      return "Yesterday";
-    } else {
-      return DateFormat('d MMMM').format(dt);
+      return 'Today';
     }
+
+    if (isSameDay(
+      dt,
+      now.subtract(const Duration(days: 1)),
+    )) {
+      return 'Yesterday';
+    }
+
+    return DateFormat('d MMMM yyyy').format(dt);
   }
 
   bool isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
+    return a.year == b.year &&
+        a.month == b.month &&
+        a.day == b.day;
   }
 }

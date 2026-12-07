@@ -109,7 +109,7 @@ abstract class AppConstants {
   static const String socketUrl = 'https://admin.watconnect.com';
 
   // static const String baseImgUrl = "https://sandbox.watconnect.com/";
-  static const String baseImgUrl = "https://admin.watconnect.com/";
+  static const String baseImgUrl = "https://admin.watconnect.com/ibs/api/whatsapp/files/preview/";
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

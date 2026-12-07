@@ -396,11 +396,11 @@ class AppUtils {
     String finalUrl = "";
 
     if (val == "Sandbox") {
-      finalUrl = "$storedUrl/services/apexrest/";
+      finalUrl = "$storedUrl/services/apexrest/WC";
     } else if (val == "WatConnect") {
-      finalUrl = "$storedUrl/services/apexrest/WatConnect/";
+      finalUrl = "$storedUrl/services/apexrest/WatConnect/WC/";
     } else if (val == "SFWatConnect") {
-      finalUrl = "$storedUrl/services/apexrest/SFWatConnect/";
+      finalUrl = "$storedUrl/services/apexrest/SFWatConnect/WC/";
     }
 
     return finalUrl + path;

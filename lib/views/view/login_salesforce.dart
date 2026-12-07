@@ -82,7 +82,7 @@ class _WebViewPageState extends State<WebViewPage> {
                       : "F105FEAA63B821AE7F6C6E7004E7BFA5206212864DD18B3C65F5610626BFFB06",
                   "code": authCode,
                   "redirect_uri": widget.env == 'Test'
-                      ? "https://test.salesforce.com/services/oauth2/success"
+                      ? "https://login.salesforce.com/services/oauth2/success"
                       : "https://login.salesforce.com/services/oauth2/success",
                 };
 

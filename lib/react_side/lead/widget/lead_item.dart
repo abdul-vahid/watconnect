@@ -24,14 +24,22 @@ class LeadItem extends StatelessWidget {
     return name[0].toUpperCase();
   }
 
-  String formatTime(String time) {
-    try {
-      DateTime dateTime = DateTime.parse(time).toLocal();
+String formatTime(String time) {
+  try {
+    final DateTime dateTime = DateTime.parse(time).toLocal();
+    final DateTime now = DateTime.now();
+
+    if (dateTime.year == now.year &&
+        dateTime.month == now.month &&
+        dateTime.day == now.day) {
       return DateFormat('hh:mm a').format(dateTime);
-    } catch (e) {
-      return "";
+    } else {
+      return DateFormat('dd MMM yyyy\n hh:mm a').format(dateTime);
     }
+  } catch (e) {
+    return "";
   }
+}
 
   @override
   Widget build(BuildContext context) {

@@ -150,6 +150,7 @@ void _scrollToBottom({bool animated = false, int retry = 0}) {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      top: false,
       child: FocusDetector(
         onFocusGained: () {
           // socketManager.connectSocket(context, widget.number);

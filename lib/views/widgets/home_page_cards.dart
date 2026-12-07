@@ -32,14 +32,14 @@ class HomePageCard extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(10, 12, 60, 12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                       colors: [
-                        Color(0xFFCFEAFF),
-                        Color(0xFFB8DFFF),
-                        Color(0xFFEAF6FF),
+                        Color(0xFFE2F8E6),
+                        Color(0xFFD4F2DA),
+                        Color(0xFFF2FCF4),
                         Colors.white,
                       ],
                       stops: [
@@ -75,9 +75,7 @@ class HomePageCard extends StatelessWidget {
                           color: Colors.black87,
                         ),
                       ),
-
                       const SizedBox(height: 4),
-
                       Text(
                         subtitle,
                         style: const TextStyle(
@@ -92,7 +90,6 @@ class HomePageCard extends StatelessWidget {
               ),
             ),
           ),
-
           Positioned(
             top: 0,
             right: 0,
@@ -104,7 +101,6 @@ class HomePageCard extends StatelessWidget {
                   width: 50,
                   height: 50,
                 ),
-
                 Positioned(
                   bottom: 18,
                   left: 15,
