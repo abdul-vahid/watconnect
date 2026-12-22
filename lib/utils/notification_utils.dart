@@ -30,8 +30,9 @@ class NotificationUtil {
    
 
     _firebaseMessaging = FirebaseMessaging.instance;
-    _firebaseMessaging?.requestPermission();
- registerToken();
+    isInitialized = true;
+    _firebaseMessaging!.onTokenRefresh.listen((_) => registerToken());
+    registerToken();
     // _setupMessageHandlers();
     // isInitialized = true;
   }
@@ -150,9 +151,41 @@ class NotificationUtil {
   //   }
   // }
 
+  /// Gets the FCM token, waiting for permission and (on iOS) the APNs token.
+  /// On iOS, getToken() fails/returns null until APNs has handed the app a
+  /// device token, which happens asynchronously after permission is granted.
+  static Future<String?> _fetchFcmToken() async {
+    final messaging = _firebaseMessaging!;
+    await messaging.requestPermission(alert: true, badge: true, sound: true);
+
+    if (Platform.isIOS) {
+      String? apnsToken;
+      for (var i = 0; i < 10 && apnsToken == null; i++) {
+        apnsToken = await messaging.getAPNSToken();
+        if (apnsToken == null) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
+      }
+      debug("APNs token => $apnsToken");
+      if (apnsToken == null) return null;
+    }
+
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final token = await messaging.getToken();
+        if (token != null) return token;
+      } catch (e) {
+        debug("getToken attempt ${attempt + 1} failed: $e");
+      }
+      await Future.delayed(Duration(seconds: attempt + 1));
+    }
+    return null;
+  }
+
   static Future<void> registerToken() async {
     try {
-      final token = await _firebaseMessaging?.getToken();
+      _firebaseMessaging ??= FirebaseMessaging.instance;
+      final token = await _fetchFcmToken();
       debug("registerToken value => $token");
 
       if (token == null) {

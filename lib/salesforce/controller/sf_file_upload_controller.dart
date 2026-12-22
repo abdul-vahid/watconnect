@@ -106,8 +106,8 @@ class SfFileUploadController extends ChangeNotifier {
       prefs.setString(
           SharedPrefsConstants.sfNodeBaseUrl, body['endpoint'].toString());
       sfNodeLoginRequest(
-        body['username'],
-        body['password'],
+        body['username']??"",
+        body['password']??"",
         body['company_name'],
         body['endpoint'],
       );

@@ -222,7 +222,7 @@ class DashBoardController extends ChangeNotifier {
     // String apiUrl =
     //     "${AppConstants.sfRecentChat}?businessnumber=$busNum&recordlimit=5000&objectname=$selectedTitle";
     String url = await AppUtils.getSFUrl(
-        "${AppConstants.sfRecentChat}?businessnumber=$busNum&recordlimit=5000&objectname=$selectedTitle");
+        "${AppConstants.sfRecentChat}?businessnumber=$busNum&recordlimit=2000&objectname=$selectedTitle");
 
     final response = await NetworkService.makeRequest(
       url: url,
